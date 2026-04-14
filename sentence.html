@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>TOEFL iBT Prep: Build a Sentence (Interactive)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none; /* Avoid accidental text selection while dragging */
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f0f4f8;
+        }
+        h1 {
+            color: #1a3e6f;
+            border-left: 5px solid #ffa000;
+            padding-left: 15px;
+        }
+        .level-badge {
+            display: inline-block;
+            background: #2c5282;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+        }
+        .exercise-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .speaker-a {
+            background: #e6f7ff;
+            padding: 12px 16px;
+            border-radius: 30px;
+            font-style: italic;
+            margin: 10px 0;
+            border-left: 4px solid #0099cc;
+        }
+        .words-pool {
+            background: #f9f9fb;
+            border: 2px dashed #bbb;
+            border-radius: 16px;
+            padding: 16px;
+            margin: 15px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            min-height: 80px;
+        }
+        .word-drag {
+            background: #ffffff;
+            border: 1px solid #2c5282;
+            padding: 10px 16px;
+            border-radius: 40px;
+            cursor: grab;
+            font-size: 1rem;
+            font-weight: 500;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: 0.1s;
+            display: inline-block;
+        }
+        .word-drag:active {
+            cursor: grabbing;
+        }
+        .sentence-area {
+            background: #fef7e0;
+            border: 2px solid #ffb347;
+            border-radius: 16px;
+            padding: 16px;
+            margin: 15px 0;
+            min-height: 80px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .word-placed {
+            background: #e2f0e6;
+            border: 1px solid #2e7d32;
+            padding: 8px 14px;
+            border-radius: 40px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .word-placed::after {
+            content: "✖";
+            font-size: 12px;
+            color: #b00020;
+            margin-left: 6px;
+            cursor: pointer;
+        }
+        .check-btn {
+            background: #1e6f3f;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+        .reset-btn {
+            background: #6c757d;
+            margin-left: 12px;
+        }
+        .feedback {
+            margin-top: 12px;
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+        }
+        .correct {
+            background: #c8e6d9;
+            color: #1e4620;
+            border-left: 5px solid #2e7d32;
+        }
+        .incorrect {
+            background: #ffe0db;
+            color: #a1220a;
+            border-left: 5px solid #c62828;
+        }
+        button {
+            background: #ffa000;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 24px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .small-note {
+            font-size: 0.8rem;
+            color: gray;
+            margin-top: 10px;
+        }
+        @media (max-width: 600px) {
+            .word-drag, .word-placed {
+                font-size: 0.85rem;
+                padding: 6px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+<h1>✍️ Build a Sentence — TOEFL iBT Writing Practice</h1>
+<p>Drag words from the <strong>scrambled pool</strong> to the <strong>sentence area</strong> in the correct order. Click on a word in the sentence area to remove it. Click "Check" to see if your sentence is correct and appropriate for the conversation.</p>
+<div id="exercises-container"></div>
+
+<script>
+    const exercises = [
+        { level: "Level 1 (A2)", speaker: "Did you like the movie?", words: ["really", "it", "was", "interesting", "but", "long", "a", "bit"], correct: "It was really interesting but a bit long." },
+        { level: "Level 1 (A2)", speaker: "Where is my phone?", words: ["on", "the", "table", "found", "I", "it", "kitchen"], correct: "I found it on the kitchen table." },
+        { level: "Level 2 (A2/B1)", speaker: "Why didn't you come to the party?", words: ["had", "I", "study", "because", "to", "for", "exam", "an"], correct: "Because I had to study for an exam." },
+        { level: "Level 2 (A2/B1)", speaker: "What did she say?", words: ["that", "she", "us", "told", "the", "meeting", "cancel", "should", "we"], correct: "She told us that we should cancel the meeting." },
+        { level: "Level 3 (B1)", speaker: "Can you help me move this weekend?", words: ["would", "but", "to", "like", "I", "help", "have", "already", "plans", "I"], correct: "I would like to help, but I already have plans." },
+        { level: "Level 3 (B1)", speaker: "How was the presentation?", words: ["than", "more", "longer", "expected", "we", "a", "little", "was", "it"], correct: "It was a little longer than we expected." },
+        { level: "Level 4 (B2)", speaker: "Do you think they'll accept the proposal?", words: ["on", "depends", "well", "how", "it", "we", "data", "support", "the"], correct: "It depends on how well we support the data." },
+        { level: "Level 4 (B2)", speaker: "Why are you learning Chinese?", words: ["because", "in", "company", "be", "our", "soon", "expanding", "to", "is", "China", "need", "will", "we", "who", "speak", "it"], correct: "Because our company is expanding to China soon, so we will need people who speak it." },
+        { level: "Level 5 (C1)", speaker: "He seems upset about the decision.", words: ["been", "what", "might", "have", "expecting", "he", "result", "not", "the", "has", "it", "different", "but", "a", "fact", "the", "is"], correct: "The fact is, he might have been expecting a different result, but it has not been what he hoped." },
+        { level: "Level 5 (C1)", speaker: "Why did they postpone the conference?", words: ["key", "due", "to", "one", "unforeseen", "of", "the", "speakers", "a", "inability", "travel", "last-minute", "the", "to", "circumstances"], correct: "The postponement was due to the last-minute inability of one of the key speakers to travel, owing to unforeseen circumstances." }
+    ];
+
+    function normalizeText(txt) {
+        return txt.toLowerCase().replace(/[^\w\s]/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function renderExercise(ex, idx) {
+        const container = document.createElement('div');
+        container.className = 'exercise-card';
+        container.setAttribute('data-idx', idx);
+        
+        const levelSpan = document.createElement('div');
+        levelSpan.className = 'level-badge';
+        levelSpan.innerText = ex.level;
+        
+        const speakerDiv = document.createElement('div');
+        speakerDiv.className = 'speaker-a';
+        speakerDiv.innerHTML = `<strong>🗣️ Speaker 1:</strong> “${ex.speaker}”<br><span style="font-size:0.85rem;">✏️ Your reply (drag & order):</span>`;
+        
+        const wordsPoolDiv = document.createElement('div');
+        wordsPoolDiv.className = 'words-pool';
+        wordsPoolDiv.id = `pool-${idx}`;
+        
+        const sentenceDiv = document.createElement('div');
+        sentenceDiv.className = 'sentence-area';
+        sentenceDiv.id = `sentence-${idx}`;
+        
+        const btnGroup = document.createElement('div');
+        const checkBtn = document.createElement('button');
+        checkBtn.innerText = '✅ Check sentence';
+        checkBtn.className = 'check-btn';
+        const resetBtn = document.createElement('button');
+        resetBtn.innerText = '⟳ Reset this exercise';
+        resetBtn.className = 'check-btn reset-btn';
+        resetBtn.style.background = '#6c757d';
+        btnGroup.appendChild(checkBtn);
+        btnGroup.appendChild(resetBtn);
+        
+        const feedbackDiv = document.createElement('div');
+        feedbackDiv.className = 'feedback';
+        
+        container.appendChild(levelSpan);
+        container.appendChild(speakerDiv);
+        container.appendChild(wordsPoolDiv);
+        container.appendChild(sentenceDiv);
+        container.appendChild(btnGroup);
+        container.appendChild(feedbackDiv);
+        
+        // Store state
+        let availableWords = [...ex.words];
+        let placedWords = [];
+        
+        function renderDragAndDrop() {
+            // render pool
+            wordsPoolDiv.innerHTML = '';
+            availableWords.forEach(word => {
+                const dragEl = document.createElement('span');
+                dragEl.innerText = word;
+                dragEl.className = 'word-drag';
+                dragEl.setAttribute('draggable', 'true');
+                dragEl.setAttribute('data-word', word);
+                dragEl.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', word);
+                    e.dataTransfer.effectAllowed = 'move';
+                    dragEl.style.opacity = '0.5';
+                });
+                dragEl.addEventListener('dragend', (e) => {
+                    dragEl.style.opacity = '1';
+                });
+                wordsPoolDiv.appendChild(dragEl);
+            });
+            
+            // render sentence area
+            sentenceDiv.innerHTML = '';
+            placedWords.forEach((word, i) => {
+                const placedSpan = document.createElement('span');
+                placedSpan.innerText = word;
+                placedSpan.className = 'word-placed';
+                placedSpan.addEventListener('click', () => {
+                    // remove this word from placed back to available
+                    const removed = placedWords.splice(i,1)[0];
+                    availableWords.push(removed);
+                    renderDragAndDrop();
+                });
+                sentenceDiv.appendChild(placedSpan);
+            });
+            
+            // allow dropping on sentence area
+            sentenceDiv.addEventListener('dragover', (e) => {
+                e.preventDefault();
+            });
+            sentenceDiv.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const draggedWord = e.dataTransfer.getData('text/plain');
+                const idxInAvailable = availableWords.indexOf(draggedWord);
+                if (idxInAvailable !== -1) {
+                    availableWords.splice(idxInAvailable, 1);
+                    placedWords.push(draggedWord);
+                    renderDragAndDrop();
+                }
+            });
+        }
+        
+        function resetExercise() {
+            availableWords = [...ex.words];
+            placedWords = [];
+            renderDragAndDrop();
+            feedbackDiv.innerHTML = '';
+            feedbackDiv.className = 'feedback';
+        }
+        
+        function checkAnswer() {
+            const userSentence = placedWords.join(' ');
+            const normUser = normalizeText(userSentence);
+            const normCorrect = normalizeText(ex.correct);
+            
+            // Also check if all words are used
+            if (availableWords.length > 0) {
+                feedbackDiv.innerHTML = `❌ Not all words are used. Use all words to form a complete reply.`;
+                feedbackDiv.className = 'feedback incorrect';
+                return;
+            }
+            
+            if (normUser === normCorrect) {
+                feedbackDiv.innerHTML = `✅ Correct! Great sentence: “${userSentence}”`;
+                feedbackDiv.className = 'feedback correct';
+            } else {
+                feedbackDiv.innerHTML = `❌ Not quite. Your sentence: “${userSentence}”<br>✔️ Expected: “${ex.correct}”<br>💡 Tip: Make sure the reply fits naturally in the conversation.`;
+                feedbackDiv.className = 'feedback incorrect';
+            }
+        }
+        
+        resetBtn.addEventListener('click', resetExercise);
+        checkBtn.addEventListener('click', checkAnswer);
+        
+        renderDragAndDrop();
+        return container;
+    }
+    
+    const containerDiv = document.getElementById('exercises-container');
+    exercises.forEach((ex, i) => {
+        containerDiv.appendChild(renderExercise(ex, i));
+    });
+</script>
+<div class="small-note">
+⭐ Drag words in order → click on a placed word to move it back. <br>
+📘 For TOEFL iBT practice, try to say the sentence aloud before checking.
+</div>
+</body>
+</html>
